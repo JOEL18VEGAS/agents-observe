@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.12-fork.3 — Memory moved to the project window
+
+### Changes
+
+- The Memory tab lives in the project window instead of the session window, since memory belongs to the project folder. A project whose sessions ran in several folders gets a folder selector.
+
 ## v0.9.12-fork.2 — Project memory viewer and editor
 
 ### Features

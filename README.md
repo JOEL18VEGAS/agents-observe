@@ -76,7 +76,7 @@ resetting the database only clears the Observe database.
 Claude Code keeps its auto-memory per project folder, in
 `~/.claude/projects/<project>/memory`: a `MEMORY.md` index loaded into every
 session started in that folder, plus one markdown file per remembered fact.
-The Memory tab of the session window shows those files and lets you edit,
+The Memory tab of the project window shows those files and lets you edit,
 create and delete them. Memory is shared by all sessions of the same folder.
 
 ## Data Location
@@ -120,17 +120,17 @@ Use the `/observe debug` claude command to help troubleshoot and fix installatio
 
 ## Plugin Skills
 
-| Skill | Description |
-|-------|-------------|
-| `/observe view` | Open the current session in the dashboard |
-| `/observe stats` | Open the current session's stats modal in the dashboard |
-| `/observe` | Open the dashboard URL and check if the server is running |
-| `/observe status` | Show server health, version, runtime, and config details |
-| `/observe start` | Start the server |
-| `/observe stop` | Stop the server |
-| `/observe restart` | Restart the MCP server |
-| `/observe logs` | Show recent Docker container logs |
-| `/observe debug` | Diagnose server issues (health, docker logs, mcp.log, cli.log) |
+| Skill              | Description                                                    |
+| ------------------ | -------------------------------------------------------------- |
+| `/observe view`    | Open the current session in the dashboard                      |
+| `/observe stats`   | Open the current session's stats modal in the dashboard        |
+| `/observe`         | Open the dashboard URL and check if the server is running      |
+| `/observe status`  | Show server health, version, runtime, and config details       |
+| `/observe start`   | Start the server                                               |
+| `/observe stop`    | Stop the server                                                |
+| `/observe restart` | Restart the MCP server                                         |
+| `/observe logs`    | Show recent Docker container logs                              |
+| `/observe debug`   | Diagnose server issues (health, docker logs, mcp.log, cli.log) |
 
 ## Why observability matters
 
@@ -199,12 +199,12 @@ Update the `$CLAUDE_PROJECT_DIR` paths to point to your agents-observe install l
 
 A few commonly used ones:
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `AGENTS_OBSERVE_SERVER_PORT` | `4981` | Server port. |
-| `AGENTS_OBSERVE_NOTIFICATION_ON_EVENTS` | `Notification` | Comma-separated hook events that trigger the bell. Empty string disables bells. |
-| `AGENTS_OBSERVE_PROJECT_SLUG` | (auto-detected) | Project slug shown in the dashboard URL. If not set, derived from the session transcript path. |
-| `AGENTS_OBSERVE_API_BASE_URL` | `http://127.0.0.1:4981/api` | Full URL for the events endpoint. |
+| Variable                                | Default                     | Description                                                                                    |
+| --------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `AGENTS_OBSERVE_SERVER_PORT`            | `4981`                      | Server port.                                                                                   |
+| `AGENTS_OBSERVE_NOTIFICATION_ON_EVENTS` | `Notification`              | Comma-separated hook events that trigger the bell. Empty string disables bells.                |
+| `AGENTS_OBSERVE_PROJECT_SLUG`           | (auto-detected)             | Project slug shown in the dashboard URL. If not set, derived from the session transcript path. |
+| `AGENTS_OBSERVE_API_BASE_URL`           | `http://127.0.0.1:4981/api` | Full URL for the events endpoint.                                                              |
 
 See [`docs/ENVIRONMENT.md`](./docs/ENVIRONMENT.md) for the full list.
 

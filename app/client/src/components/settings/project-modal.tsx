@@ -29,6 +29,7 @@ import {
   Copy,
 } from 'lucide-react'
 import { useProjects } from '@/hooks/use-projects'
+import { ProjectMemoryTab } from './project-memory-tab'
 import type { Project, Session } from '@/types'
 
 interface ProjectModalProps {
@@ -66,6 +67,7 @@ export function ProjectModal({ project, open, onOpenChange }: ProjectModalProps)
   const [moveSessionIds, setMoveSessionIds] = useState<Set<string> | null>(null)
   const [confirmMoveTarget, setConfirmMoveTarget] = useState<Project | null>(null)
   const [moving, setMoving] = useState(false)
+  const [activeTab, setActiveTab] = useState<'sessions' | 'memory'>('sessions')
   const renameInputRef = useRef<HTMLInputElement>(null)
 
   const { data: sessions } = useQuery({
@@ -93,6 +95,7 @@ export function ProjectModal({ project, open, onOpenChange }: ProjectModalProps)
     setConfirmAction(null)
     setMoveSessionIds(null)
     setConfirmMoveTarget(null)
+    setActiveTab('sessions')
   }, [open, project?.id])
 
   useEffect(() => {
@@ -276,8 +279,32 @@ export function ProjectModal({ project, open, onOpenChange }: ProjectModalProps)
             </div>
           )}
 
+          <div className="border-t flex">
+            {(['sessions', 'memory'] as const).map((tab) => (
+              <button
+                key={tab}
+                className={`flex-1 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                  activeTab === tab
+                    ? 'text-foreground border-b-2 border-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+                onClick={() => setActiveTab(tab)}
+              >
+                {tab === 'sessions' ? 'Sessions' : 'Memory'}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'memory' && (
+            <div className="flex-1 min-h-0 overflow-y-auto border-t">
+              <ProjectMemoryTab sessions={sortedSessions} />
+            </div>
+          )}
+
           {/* Session list */}
-          <div className="flex-1 min-h-0 overflow-y-auto border-t">
+          <div
+            className={`flex-1 min-h-0 overflow-y-auto border-t ${activeTab === 'sessions' ? '' : 'hidden'}`}
+          >
             {sortedSessions.length > 0 ? (
               <div className="divide-y divide-border/50">
                 {/* Select all header */}
