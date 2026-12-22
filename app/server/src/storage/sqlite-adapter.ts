@@ -16,11 +16,15 @@ import type {
   EventFilters,
   StoredEvent,
   OrphanRepairResult,
+  OfficeSessionRow,
+  OfficeAgentRow,
 } from './types'
 import { DuplicateEventSignatureError } from './types'
 import type { Filter, FilterRow, FilterPattern } from '../types'
 import { randomUUID } from 'node:crypto'
 import { SEED_FILTERS } from './seed-filters'
+
+const OFFICE_TEXT_CHARS = 400
 
 export class SqliteAdapter implements EventStore {
   private db: Database.Database
@@ -1399,6 +1403,54 @@ export class SqliteAdapter implements EventStore {
     `,
       )
       .all(...params)
+  }
+
+  async getOfficeRows(
+    since: number,
+  ): Promise<{ sessions: OfficeSessionRow[]; agents: OfficeAgentRow[] }> {
+    // Prompt and reply text is clipped in SQL: a pasted prompt can run to
+    // megabytes and the office only shows one line of it.
+    const sessions = this.db
+      .prepare(
+        `
+      SELECT s.id, s.slug, s.project_id, s.start_cwd, s.stopped_at,
+        p.slug AS project_slug,
+        p.name AS project_name,
+        COALESCE(s.last_activity, s.started_at) AS updated_at,
+        (SELECT substr(json_extract(e.payload, '$.prompt'), 1, ${OFFICE_TEXT_CHARS}) FROM events e
+          WHERE e.session_id = s.id AND e.hook_name = 'UserPromptSubmit'
+          ORDER BY e.timestamp DESC LIMIT 1) AS last_prompt,
+        (SELECT MAX(e.timestamp) FROM events e
+          WHERE e.session_id = s.id AND e.hook_name = 'UserPromptSubmit') AS last_prompt_ts,
+        (SELECT substr(json_extract(e.payload, '$.last_assistant_message'), 1, ${OFFICE_TEXT_CHARS}) FROM events e
+          WHERE e.session_id = s.id AND e.hook_name = 'Stop'
+          ORDER BY e.timestamp DESC LIMIT 1) AS last_reply,
+        (SELECT MAX(e.timestamp) FROM events e
+          WHERE e.session_id = s.id AND e.hook_name = 'Stop') AS last_stop_ts
+      FROM sessions s
+      LEFT JOIN projects p ON p.id = s.project_id
+      WHERE COALESCE(s.last_activity, s.started_at) >= ?
+      ORDER BY updated_at DESC
+    `,
+      )
+      .all(since) as OfficeSessionRow[]
+    const agents = this.db
+      .prepare(
+        `
+      SELECT e.session_id, e.agent_id, a.name, a.description, a.agent_type,
+        MAX(e.timestamp) AS updated_at,
+        MAX(e.hook_name = 'SubagentStop') AS stopped
+      FROM events e
+      JOIN agents a ON a.id = e.agent_id
+      JOIN sessions s ON s.id = e.session_id
+      WHERE COALESCE(s.last_activity, s.started_at) >= ?
+        AND e.agent_id != e.session_id
+        AND e.agent_id != e.session_id || ?
+      GROUP BY e.session_id, e.agent_id
+    `,
+      )
+      .all(since, BACKGROUND_LANE_SUFFIX) as OfficeAgentRow[]
+    return { sessions, agents }
   }
 
   async getUnassignedSessions(limit: number = 100): Promise<any[]> {

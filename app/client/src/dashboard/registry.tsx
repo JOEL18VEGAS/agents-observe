@@ -1,13 +1,18 @@
 import type { DashboardTheme } from './types'
 import { sessionsListTheme } from './themes/sessions-list'
 import { constellationTheme } from './themes/constellation'
+import { officeTheme } from './themes/office'
 
 /**
  * All registered dashboard themes, in display order. Add a new home-page
  * visualization by creating a folder under `themes/` that exports a
  * `DashboardTheme` and listing it here — nothing else needs to change.
  */
-export const dashboardThemes: DashboardTheme[] = [sessionsListTheme, constellationTheme]
+export const dashboardThemes: DashboardTheme[] = [
+  sessionsListTheme,
+  constellationTheme,
+  officeTheme,
+]
 
 export const DEFAULT_DASHBOARD_THEME_ID = constellationTheme.id
 

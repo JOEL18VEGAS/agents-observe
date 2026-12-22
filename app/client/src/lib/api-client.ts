@@ -98,6 +98,8 @@ export const api = {
     const qs = params.toString()
     return fetchJson<RecentSession[]>(`/sessions/recent${qs ? `?${qs}` : ''}`)
   },
+  getOfficeSnapshot: (since: number) =>
+    fetchJson<OfficeSnapshot>(`/office/snapshot?since=${since}`),
   getUnassignedSessions: (limit?: number) =>
     fetchJson<RecentSession[]>(`/sessions/unassigned${limit ? `?limit=${limit}` : ''}`),
   getSessions: (projectId: number) => fetchJson<Session[]>(`/projects/${projectId}/sessions`),
@@ -278,6 +280,16 @@ export const api = {
     const body = await res.json().catch(() => ({}))
     return (body.pricing ?? {}) as Record<string, TranscriptStatsModelPricing | null>
   },
+}
+
+/** Session and workspace lists in the shape the office bundle reads, passed through as-is. */
+export interface OfficeSnapshot {
+  sessions: { ids: string[]; byId: Record<string, unknown>; phase: string }
+  workspaces: { items: unknown[]; archivedSessionIds: string[]; phase: string }
+  targets: Record<
+    string,
+    { sessionId: string; projectId: number | null; projectSlug: string | null }
+  >
 }
 
 export interface MemoryFile {

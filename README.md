@@ -79,6 +79,19 @@ session started in that folder, plus one markdown file per remembered fact.
 The Memory tab of the project window shows those files and lets you edit,
 create and delete them. Memory is shared by all sessions of the same folder.
 
+## Office view
+
+The home page has an Office view next to List and Constellation: a pixel-art
+tower where every project is a floor, every session an office and every
+subagent a desk. Lit windows are sessions in the middle of a turn. Click a
+floor to enter it, a room to see its team, and a person to open that session
+in the dashboard. The selector above the tower sets how far back sessions are
+shown.
+
+The office is the [agent-office](https://github.com/Thunderunruly/agent-office)
+pixel office (MIT), kept in `app/office` and fed from the dashboard's own
+database instead of its original host.
+
 ## Data Location
 
 By default, the SQLite DB and logs live under:
@@ -254,6 +267,7 @@ just open                # Open the dashboard in browser
 app/
   server/                    # Node server — Hono routes, SQLite, WebSocket
   client/                    # React 19 + shadcn dashboard
+  office/                    # Pixel office sources for the Office view
 hooks/
   hooks.json                 # Plugin hook definitions
   scripts/                   # CLI, MCP server, and shared libs

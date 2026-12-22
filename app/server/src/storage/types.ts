@@ -145,6 +145,9 @@ export interface EventStore {
    *  unless `flags.resolveProject` or `_meta.project.slug` is set, so
    *  these are genuinely user-actionable. */
   getUnassignedSessions(limit?: number): Promise<any[]>
+  /** Sessions active at or after `since` (epoch ms) with their latest prompt
+   *  and reply, plus the subagents seen in them — the Office dashboard's data. */
+  getOfficeRows(since: number): Promise<{ sessions: OfficeSessionRow[]; agents: OfficeAgentRow[] }>
   healthCheck(): Promise<{ ok: boolean; error?: string }>
   /**
    * Scan all tables for rows with broken foreign keys and repair them.
@@ -188,4 +191,29 @@ export interface OrphanRepairResult {
   agentsDeleted: number
   agentsReparented: number
   eventsDeleted: number
+}
+
+export interface OfficeSessionRow {
+  id: string
+  slug: string | null
+  project_id: number | null
+  project_slug: string | null
+  project_name: string | null
+  start_cwd: string | null
+  stopped_at: number | null
+  updated_at: number
+  last_prompt: string | null
+  last_prompt_ts: number | null
+  last_reply: string | null
+  last_stop_ts: number | null
+}
+
+export interface OfficeAgentRow {
+  session_id: string
+  agent_id: string
+  name: string | null
+  description: string | null
+  agent_type: string | null
+  updated_at: number
+  stopped: number
 }

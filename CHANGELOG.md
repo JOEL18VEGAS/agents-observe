@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.12-fork.4 — Office view
+
+### Features
+
+- New Office dashboard view: the agent-office pixel tower, merged into this project under `app/office`, shows projects as floors, sessions as offices and subagents at desks, with lit windows for sessions mid-turn. Clicking a person opens the session.
+- `GET /api/office/snapshot?since=<ms>` returns the sessions, subagents and projects the office renders.
+
 ## v0.9.12-fork.3 — Memory moved to the project window
 
 ### Changes
