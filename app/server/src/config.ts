@@ -128,4 +128,8 @@ export const config = {
     // 100 MB safety cap — defensive, not an expected operating point.
     maxFileBytes: 100 * 1024 * 1024,
   },
+
+  // Directory (as this process sees it) whose transcripts are removed when a
+  // session is deleted. Empty leaves agent transcripts untouched.
+  transcriptDeleteDir: (process.env.AGENTS_OBSERVE_TRANSCRIPT_DELETE_DIR || '').replace(/\/$/, ''),
 }

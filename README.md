@@ -63,6 +63,14 @@ Sessions captured live are left untouched, and finished imports are recorded in
 Run it by hand with `node hooks/scripts/observe_cli.mjs import-transcripts`,
 or turn it off with `AGENTS_OBSERVE_IMPORT_TRANSCRIPTS=0`.
 
+## Deleting a session also deletes it from Claude Code
+
+Deleting a session from the dashboard removes its transcript under
+`~/.claude/projects` together with its subagent transcripts and stored tool
+results, so it no longer shows up in Claude Code's `/resume`. To allow this the
+container mounts `~/.claude/projects` read-write. Deleting a project or
+resetting the database only clears the Observe database.
+
 ## Data Location
 
 By default, the SQLite DB and logs live under:

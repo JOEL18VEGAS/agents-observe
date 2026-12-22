@@ -9,9 +9,13 @@ import { saveServerPortFile, removeServerPortFile } from './fs.mjs'
 
 // -- Shell helper -------------------------------------------------
 
-function run(cmd, args) {
+const DEFAULT_TIMEOUT_MS = 30000
+// A cold image build compiles native modules and bundles the client.
+const IMAGE_BUILD_TIMEOUT_MS = 15 * 60 * 1000
+
+function run(cmd, args, timeout = DEFAULT_TIMEOUT_MS) {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout: 30000 }, (err, stdout, stderr) => {
+    execFile(cmd, args, { timeout, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => {
       resolve({
         ok: !err,
         code: err?.code ?? 0,
@@ -129,13 +133,16 @@ export function buildTranscriptMounts(
   exists = existsSync,
 ) {
   if (!enabled) return []
-  const opts = relabel ? 'ro,z' : 'ro'
+  // Claude's dir is writable so deleting a session can remove its transcript.
   return [
-    { host: claudeHost, container: '/host/.claude/projects' },
-    { host: codexHost, container: '/host/.codex/sessions' },
+    { host: claudeHost, container: '/host/.claude/projects', access: 'rw' },
+    { host: codexHost, container: '/host/.codex/sessions', access: 'ro' },
   ]
     .filter(({ host }) => host && exists(host))
-    .flatMap(({ host, container }) => ['-v', `${host}:${container}:${opts}`])
+    .flatMap(({ host, container, access }) => [
+      '-v',
+      `${host}:${container}:${relabel ? `${access},z` : access}`,
+    ])
 }
 
 /**
@@ -225,7 +232,21 @@ async function ensureServerRunning(config, log) {
   // -- Fresh start: pull + run ------------------------------------
 
   // Pull image (skipped in test harness when AGENTS_OBSERVE_TEST_SKIP_PULL=1)
-  if (!config.testSkipPull) {
+  if (config.dockerImageBuildLocally) {
+    const present = await run('docker', ['image', 'inspect', config.dockerImage])
+    if (!present.ok) {
+      log.info(`Building image ${config.dockerImage} (first start, takes a few minutes)...`)
+      const buildResult = await run(
+        'docker',
+        ['build', '-t', config.dockerImage, config.installDir],
+        IMAGE_BUILD_TIMEOUT_MS,
+      )
+      if (!buildResult.ok) {
+        log.error(`Failed to build image: ${buildResult.stderr.slice(-2000)}`)
+        return null
+      }
+    }
+  } else if (!config.testSkipPull) {
     log.info('Pulling image and starting container...')
     const pullResult = await run('docker', ['pull', config.dockerImage])
     if (!pullResult.ok) {

@@ -468,8 +468,9 @@ export function SessionsTab() {
             <AlertDialogDescription>
               This permanently removes {selected.size} session{selected.size !== 1 ? 's' : ''} and{' '}
               {selectedEventCount.toLocaleString()} event{selectedEventCount !== 1 ? 's' : ''} from
-              the Observe database, then runs VACUUM to reclaim disk space. Your original Claude
-              session files are not modified.
+              the Observe database, then runs VACUUM to reclaim disk space. Their Claude Code
+              transcripts are deleted too, so they also disappear from Claude Code. This cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -35,7 +35,7 @@ describe('buildTranscriptMounts (issue #21)', () => {
       { claudeHost: 'C:\\Users\\me\\.claude\\projects', codexHost: '', enabled: true },
       alwaysExists,
     )
-    expect(mounts).toEqual(['-v', 'C:\\Users\\me\\.claude\\projects:/host/.claude/projects:ro'])
+    expect(mounts).toEqual(['-v', 'C:\\Users\\me\\.claude\\projects:/host/.claude/projects:rw'])
   })
 
   it('mounts both agent classes on POSIX', () => {
@@ -49,7 +49,7 @@ describe('buildTranscriptMounts (issue #21)', () => {
     )
     expect(mounts).toEqual([
       '-v',
-      '/home/me/.claude/projects:/host/.claude/projects:ro',
+      '/home/me/.claude/projects:/host/.claude/projects:rw',
       '-v',
       '/home/me/.codex/sessions:/host/.codex/sessions:ro',
     ])
@@ -64,7 +64,7 @@ describe('buildTranscriptMounts (issue #21)', () => {
       },
       (p) => p.includes('.claude'),
     )
-    expect(mounts).toEqual(['-v', '/home/me/.claude/projects:/host/.claude/projects:ro'])
+    expect(mounts).toEqual(['-v', '/home/me/.claude/projects:/host/.claude/projects:rw'])
   })
 
   it('returns nothing when transcript stats are disabled', () => {
@@ -105,7 +105,7 @@ describe('buildTranscriptMounts (issue #21)', () => {
     )
     expect(mounts).toEqual([
       '-v',
-      '/home/me/.claude/projects:/host/.claude/projects:ro,z',
+      '/home/me/.claude/projects:/host/.claude/projects:rw,z',
       '-v',
       '/home/me/.codex/sessions:/host/.codex/sessions:ro,z',
     ])

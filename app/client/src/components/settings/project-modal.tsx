@@ -370,7 +370,7 @@ export function ProjectModal({ project, open, onOpenChange }: ProjectModalProps)
             <AlertDialogDescription>
               {confirmAction === 'delete-project'
                 ? 'This will permanently delete this project and all its Observe logs. Your original Claude session files are not modified.'
-                : 'This will permanently delete the selected session logs. Your original Claude session files are not modified.'}
+                : 'This will permanently delete the selected session logs and their Claude Code transcripts, so they also disappear from Claude Code. This cannot be undone.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

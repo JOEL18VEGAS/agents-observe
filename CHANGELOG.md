@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.12-fork.1 — Transcript import and full session deletion
+
+Fork release. The server image is built locally from the install dir on first start instead of being pulled from a registry.
+
+### Features
+
+- Existing Claude Code sessions are imported automatically every time the server starts.
+- Deleting a session (session modal, Sessions tab, project session list) also deletes its Claude Code transcript, subagent transcripts and stored tool results, so the session disappears from Claude Code as well. Deleting a project or resetting the database still leaves transcripts untouched.
+
 ## v0.9.12 — Security hardening and cross-platform fixes
 
 This release tightens default security by binding the server to loopback, restricting CORS, and rejecting cross-origin WebSocket connections. It also fixes running the dashboard on Windows and SELinux hosts, and improves structured output summaries.

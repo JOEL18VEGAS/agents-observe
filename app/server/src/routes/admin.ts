@@ -4,10 +4,34 @@ import { copyFileSync, statSync } from 'fs'
 import type { EventStore } from '../storage/types'
 import { apiError } from '../errors'
 import { config } from '../config'
+import { deleteSessionTranscript, TranscriptDeleteError } from '../services/transcript-delete'
 
 type Env = { Variables: { store: EventStore } }
 
 const router = new Hono<Env>()
+
+// Removes the agent's own transcript for each session so a deleted session
+// also leaves the agent's history. Runs before the DB delete: a failure
+// here must leave the session visible so the user can retry.
+async function deleteTranscripts(store: EventStore, sessionIds: string[]): Promise<number> {
+  let deleted = 0
+  for (const sessionId of sessionIds) {
+    const hostPath = await store.getSessionTranscriptPath(sessionId)
+    const removed = await deleteSessionTranscript(
+      hostPath,
+      config.transcriptStats.bases,
+      config.transcriptDeleteDir,
+    )
+    if (removed) deleted++
+  }
+  return deleted
+}
+
+function transcriptDeleteFailure(c: Parameters<typeof apiError>[0], err: unknown) {
+  const message = err instanceof Error ? err.message : String(err)
+  console.error('[admin] transcript delete failed:', message)
+  return apiError(c, err instanceof TranscriptDeleteError ? 400 : 500, message)
+}
 
 // GET /db/stats — DB file size + row counts for the Sessions tab
 router.get('/db/stats', async (c) => {
@@ -23,7 +47,7 @@ router.get('/db/stats', async (c) => {
   return c.json({ dbPath: config.dbPath, sizeBytes, sessionCount, eventCount })
 })
 
-// POST /sessions/bulk-delete — delete multiple sessions and VACUUM
+// POST /sessions/bulk-delete — delete multiple sessions with their transcripts and VACUUM
 // Body: { sessionIds: string[] }
 router.post('/sessions/bulk-delete', async (c) => {
   const body = await c.req.json().catch(() => null)
@@ -41,6 +65,12 @@ router.post('/sessions/bulk-delete', async (c) => {
 
   console.log(`[admin] bulk-delete: starting for ${ids.length} session(s)`)
   const deleteStart = Date.now()
+  let transcriptsDeleted: number
+  try {
+    transcriptsDeleted = await deleteTranscripts(store, ids)
+  } catch (err) {
+    return transcriptDeleteFailure(c, err)
+  }
   const deleted = await store.deleteSessions(ids)
   console.log(
     `[admin] bulk-delete: removed ${deleted.events} events, ${deleted.agents} agents, ${deleted.sessions} sessions in ${Date.now() - deleteStart}ms`,
@@ -62,15 +92,21 @@ router.post('/sessions/bulk-delete', async (c) => {
     `[admin] vacuum: ${sizeBefore} -> ${sizeAfter} bytes (reclaimed ${reclaimed}) in ${Date.now() - vacuumStart}ms`,
   )
 
-  return c.json({ ok: true, deleted, sizeBefore, sizeAfter })
+  return c.json({ ok: true, deleted, transcriptsDeleted, sizeBefore, sizeAfter })
 })
 
-// DELETE /sessions/:id — delete session and all its data
+// DELETE /sessions/:id — delete session, all its data and its transcript
 router.delete('/sessions/:id', async (c) => {
   const store = c.get('store')
   const sessionId = c.req.param('id')
+  let transcriptsDeleted: number
+  try {
+    transcriptsDeleted = await deleteTranscripts(store, [sessionId])
+  } catch (err) {
+    return transcriptDeleteFailure(c, err)
+  }
   const deleted = await store.deleteSession(sessionId)
-  return c.json({ ok: true, deleted })
+  return c.json({ ok: true, deleted, transcriptsDeleted })
 })
 
 // DELETE /sessions/:id/events — clear events and agents for a specific session

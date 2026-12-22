@@ -315,9 +315,9 @@ describe('config', () => {
   it('constructs dockerImage from version', async () => {
     const cfg = await loadConfig()
     if (cfg.expectedVersion) {
-      expect(cfg.dockerImage).toBe(`ghcr.io/simple10/agents-observe:v${cfg.expectedVersion}`)
+      expect(cfg.dockerImage).toBe(`agents-observe-fork:v${cfg.expectedVersion}`)
     } else {
-      expect(cfg.dockerImage).toBe('ghcr.io/simple10/agents-observe:latest')
+      expect(cfg.dockerImage).toBe('agents-observe-fork:latest')
     }
   })
 

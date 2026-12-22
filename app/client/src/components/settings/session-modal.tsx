@@ -438,7 +438,7 @@ export function SessionEditModal() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmAction === 'delete'
-                ? 'This will permanently delete this session and its Observe logs. Your original Claude session file is not modified.'
+                ? 'This will permanently delete this session, its Observe logs and its Claude Code transcript, so it also disappears from Claude Code. This cannot be undone.'
                 : 'This will remove all events recorded for this session. Your original Claude session file is not modified.'}
             </AlertDialogDescription>
           </AlertDialogHeader>

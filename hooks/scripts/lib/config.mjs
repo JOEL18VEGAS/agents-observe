@@ -101,7 +101,7 @@ export function getConfig(overrides = {}) {
   const version = readVersionFile(tmpConfig)
   const dockerImage =
     process.env.AGENTS_OBSERVE_DOCKER_IMAGE ||
-    `ghcr.io/simple10/agents-observe:${version ? `v${version}` : 'latest'}`
+    `agents-observe-fork:${version ? `v${version}` : 'latest'}`
 
   // Notification trigger list. Three states — preserve the distinction:
   //   undefined  → agent-lib falls back to its default (['Notification'])
@@ -215,6 +215,8 @@ export function getConfig(overrides = {}) {
       process.env.AGENTS_OBSERVE_DOCKER_CONTAINER_NAME ||
       'agents-observe',
     dockerImage,
+    /** The fork publishes no registry image: its default image is built from the install dir on first start. A user-supplied image is pulled instead. */
+    dockerImageBuildLocally: !process.env.AGENTS_OBSERVE_DOCKER_IMAGE,
 
     /* Local dir used to store sqlite database */
     dataDir,
@@ -317,6 +319,13 @@ export function getServerEnv(config) {
       isDocker && config.transcriptStatsEnabled ? config.transcriptCodexHost : '',
     AGENTS_OBSERVE_TRANSCRIPT_CODEX_CONTAINER_BASE:
       isDocker && config.transcriptStatsEnabled ? '/host/.codex/sessions' : '',
+    // Where the server may delete Claude Code transcripts when a session is
+    // deleted: the read-write mount in docker, the real dir otherwise.
+    AGENTS_OBSERVE_TRANSCRIPT_DELETE_DIR: !isDocker
+      ? config.transcriptClaudeHost
+      : config.transcriptStatsEnabled
+        ? '/host/.claude/projects'
+        : '',
     // Only forward the CORS allowlist when the user set one; otherwise leave
     // it unset so the server applies its loopback-reflect default.
     ...(config.corsOrigins ? { AGENTS_OBSERVE_CORS_ORIGINS: config.corsOrigins } : {}),
