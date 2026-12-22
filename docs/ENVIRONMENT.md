@@ -62,6 +62,7 @@ set the flag below to `0` to disable.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `AGENTS_OBSERVE_TRANSCRIPT_STATS` | `1` | Enables the `/api/sessions/:id/transcript-stats` route and (in docker mode) bind-mounts each agent class's session dir read-only. Set to `0` to disable. Surfaced on `/api/health` as `transcriptStatsEnabled` so the client can skip the round-trip when off. |
+| `AGENTS_OBSERVE_IMPORT_TRANSCRIPTS` | `1` | On every server start, imports Claude Code sessions found under `AGENTS_OBSERVE_TRANSCRIPT_CLAUDE_HOST_BASE` that the server has not seen, so sessions recorded before the plugin was installed show up in the dashboard. Set to `0` to disable. |
 | `AGENTS_OBSERVE_TRANSCRIPT_CLAUDE_HOST_BASE` | `~/.claude/projects` | Host path to Claude Code's session jsonls. Override when Claude is installed in a non-standard location. |
 | `AGENTS_OBSERVE_TRANSCRIPT_CLAUDE_CONTAINER_BASE` | `/host/.claude/projects` | Fixed container-side mount point for the Claude bind mount. Rarely needs overriding — the server's path resolver looks for exactly this prefix. |
 | `AGENTS_OBSERVE_TRANSCRIPT_CODEX_HOST_BASE` | `~/.codex/sessions` | Host path to Codex's rollout jsonls. Override when Codex is installed in a non-standard location. |

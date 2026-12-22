@@ -247,6 +247,11 @@ export function getConfig(overrides = {}) {
     /** When true, the server exposes /api/sessions/:id/transcript-stats and (in docker mode) the container bind-mounts each agent class's session dir read-only. On by default; set to '0' to disable. */
     transcriptStatsEnabled: process.env.AGENTS_OBSERVE_TRANSCRIPT_STATS !== '0',
 
+    /** When true, every server start backfills Claude Code transcripts the server has not seen. Off in the test harness so it never imports the developer's own sessions. */
+    transcriptImportEnabled:
+      process.env.AGENTS_OBSERVE_IMPORT_TRANSCRIPTS !== '0' &&
+      process.env.AGENTS_OBSERVE_TEST_SKIP_PULL !== '1',
+
     /**
      * Host paths to bind-mount when transcript stats are enabled. One
      * pair per agent class. Defaults assume the standard CLI install

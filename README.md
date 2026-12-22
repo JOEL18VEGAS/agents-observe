@@ -30,7 +30,7 @@ Install as a `claude code` plugin:
 
 ```bash
 # Add this repo as a marketplace
-claude plugin marketplace add simple10/agents-observe
+claude plugin marketplace add JOEL18VEGAS/agents-observe
 
 # Install the plugin
 claude plugin install agents-observe
@@ -50,6 +50,18 @@ open http://localhost:4981
 ```
 
 Default dashboard URL: <http://localhost:4981>
+
+## Existing sessions are imported automatically
+
+This fork backfills your Claude Code history. Every time the server starts,
+a background job reads the transcripts under `~/.claude/projects` and replays
+each session the server has not seen as hook events: prompts, tool calls with
+their full results, subagents and compactions, with their original timestamps.
+Sessions captured live are left untouched, and finished imports are recorded in
+`<root>/transcript-import.json` so later starts only pick up new transcripts.
+
+Run it by hand with `node hooks/scripts/observe_cli.mjs import-transcripts`,
+or turn it off with `AGENTS_OBSERVE_IMPORT_TRANSCRIPTS=0`.
 
 ## Data Location
 

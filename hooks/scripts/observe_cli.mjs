@@ -13,6 +13,7 @@ import { createLogger } from './lib/logger.mjs'
 import { startServer, stopServer } from './lib/docker.mjs'
 import { removeDatabase } from './lib/fs.mjs'
 import { hookCommand, hookSyncCommand, hookAutostartCommand } from './lib/hooks.mjs'
+import { importTranscripts } from './lib/transcript-import.mjs'
 
 const cliArgs = parseArgs(process.argv.slice(2))
 const config = getConfig(cliArgs)
@@ -28,6 +29,7 @@ switch (cliArgs.commands[0] || 'help') {
     console.log('  start:           Start the server')
     console.log('  stop:            Stop the server')
     console.log('  restart:         Restart the server')
+    console.log('  import-transcripts: Import Claude Code sessions the server has not seen')
     console.log('  db-reset:        Delete the SQLite database [--force to skip confirmation]')
     console.log('  logs-server:     Show Docker container logs (passthrough, e.g. -f, -n 100)')
     console.log('  logs-cli [-n N]: Tail the local cli.log file (default 20 lines)')
@@ -53,6 +55,9 @@ switch (cliArgs.commands[0] || 'help') {
     break
   case 'restart':
     startCommand('Restarting server...')
+    break
+  case 'import-transcripts':
+    importTranscripts(config, log)
     break
   case 'db-reset':
     dbResetCommand()

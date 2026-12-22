@@ -19,7 +19,7 @@ import { getAgentClass, getAgentLib } from './agents/index.mjs'
  *
  * `maxChars <= 0` disables redaction entirely.
  */
-function stripLargeImageData(hookPayload, maxChars) {
+export function stripLargeImageData(hookPayload, maxChars) {
   if (!maxChars || maxChars <= 0) return
   const resp = hookPayload?.tool_response
   if (!Array.isArray(resp)) return

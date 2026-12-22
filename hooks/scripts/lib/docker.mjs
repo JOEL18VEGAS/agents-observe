@@ -1,7 +1,7 @@
 // hooks/scripts/lib/docker.mjs
 // Docker container management for Agents Observe. Node.js built-ins only.
 
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { getJson } from './http.mjs'
 import { initLocalDataDirs, getServerEnv } from './config.mjs'
@@ -146,6 +146,18 @@ export function buildTranscriptMounts(
  * `docker start` it instead of rm + pull + run.
  */
 export async function startServer(config, log = console) {
+  const port = await ensureServerRunning(config, log)
+  if (port && config.transcriptImportEnabled) {
+    // Detached so hooks and the MCP server never wait on the backfill.
+    spawn(process.execPath, [config.cliPath, 'import-transcripts'], {
+      detached: true,
+      stdio: 'ignore',
+    }).unref()
+  }
+  return port
+}
+
+async function ensureServerRunning(config, log) {
   // Check Docker availability
   const dockerCheck = await run('docker', ['info'])
   if (!dockerCheck.ok) {
