@@ -71,6 +71,14 @@ results, so it no longer shows up in Claude Code's `/resume`. To allow this the
 container mounts `~/.claude/projects` read-write. Deleting a project or
 resetting the database only clears the Observe database.
 
+## Reading and editing project memory
+
+Claude Code keeps its auto-memory per project folder, in
+`~/.claude/projects/<project>/memory`: a `MEMORY.md` index loaded into every
+session started in that folder, plus one markdown file per remembered fact.
+The Memory tab of the session window shows those files and lets you edit,
+create and delete them. Memory is shared by all sessions of the same folder.
+
 ## Data Location
 
 By default, the SQLite DB and logs live under:

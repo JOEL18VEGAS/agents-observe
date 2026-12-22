@@ -250,8 +250,8 @@ interface UIState {
 
   // Session being edited in the SessionEditModal (null = closed)
   editingSessionId: string | null
-  editingSessionTab: 'details' | 'stats' | 'labels'
-  setEditingSessionId: (id: string | null, tab?: 'details' | 'stats' | 'labels') => void
+  editingSessionTab: 'details' | 'stats' | 'memory' | 'labels'
+  setEditingSessionId: (id: string | null, tab?: 'details' | 'stats' | 'memory' | 'labels') => void
 
   // Deep-link view string (the `:foo` / `:session.stats@id` suffix). Single
   // source of truth for which modal is open at the URL level. Modal opens
@@ -460,7 +460,7 @@ const {
  */
 function computeViewFromState(state: {
   editingSessionId: string | null
-  editingSessionTab: 'details' | 'stats' | 'labels'
+  editingSessionTab: 'details' | 'stats' | 'memory' | 'labels'
   selectedSessionId: string | null
 }): string | null {
   if (state.editingSessionId !== null) {

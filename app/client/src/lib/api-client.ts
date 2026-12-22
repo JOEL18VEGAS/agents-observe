@@ -253,6 +253,19 @@ export const api = {
     return { ok: true, status: 200, data: body as TranscriptStatsData }
   },
 
+  getSessionMemory: (sessionId: string) =>
+    fetchJson<{ files: MemoryFile[] }>(`/sessions/${encodeURIComponent(sessionId)}/memory`),
+  saveSessionMemoryFile: (sessionId: string, name: string, content: string) =>
+    fetchVoid(`/sessions/${encodeURIComponent(sessionId)}/memory/${encodeURIComponent(name)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    }),
+  deleteSessionMemoryFile: (sessionId: string, name: string) =>
+    fetchVoid(`/sessions/${encodeURIComponent(sessionId)}/memory/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+    }),
+
   /** Look up model pricing by id. Used by event-native agent classes (e.g.
    *  Hermes) that compute cost client-side from event token usage instead of
    *  a transcript. Returns id → pricing (null when unknown). */
@@ -265,6 +278,12 @@ export const api = {
     const body = await res.json().catch(() => ({}))
     return (body.pricing ?? {}) as Record<string, TranscriptStatsModelPricing | null>
   },
+}
+
+export interface MemoryFile {
+  name: string
+  content: string
+  updatedAt: number
 }
 
 // ── Transcript stats types (V2: matches server transcript-parser) ──

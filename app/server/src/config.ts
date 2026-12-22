@@ -129,7 +129,10 @@ export const config = {
     maxFileBytes: 100 * 1024 * 1024,
   },
 
-  // Directory (as this process sees it) whose transcripts are removed when a
-  // session is deleted. Empty leaves agent transcripts untouched.
-  transcriptDeleteDir: (process.env.AGENTS_OBSERVE_TRANSCRIPT_DELETE_DIR || '').replace(/\/$/, ''),
+  // Claude Code's projects dir as this process sees it, writable. Session
+  // deletes remove transcripts under it and the memory routes read and edit
+  // each project's memory there. Empty disables both.
+  claudeProjectsWritableDir: (
+    process.env.AGENTS_OBSERVE_CLAUDE_PROJECTS_WRITABLE_DIR || ''
+  ).replace(/\/$/, ''),
 }

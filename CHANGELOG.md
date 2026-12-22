@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.12-fork.2 — Project memory viewer and editor
+
+### Features
+
+- The session window has a Memory tab that shows the Claude Code memory of the session's project and lets you edit, create and delete its files.
+
 ## v0.9.12-fork.1 — Transcript import and full session deletion
 
 Fork release. The server image is built locally from the install dir on first start instead of being pulled from a registry.

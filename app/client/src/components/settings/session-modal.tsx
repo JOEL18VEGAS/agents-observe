@@ -37,6 +37,7 @@ import {
 import { MoveSessionModal } from './project-modal'
 import { CollapsibleSection } from './sections/collapsible-section'
 import { TokenUsageSection } from './sections/token-usage-section'
+import { SessionMemoryTab } from './session-memory-tab'
 import { useAgents } from '@/hooks/use-agents'
 import { getStatsProvider } from './stats'
 import type { Project, ParsedEvent } from '@/types'
@@ -58,6 +59,13 @@ function formatAbsoluteTime(ts: number): string {
 function shortenCwd(cwd: string): string {
   return cwd.replace(/^\/(?:Users|home)\/[^/]+/, '~')
 }
+
+const SESSION_TAB_LABELS = {
+  details: 'Details',
+  stats: 'Stats',
+  memory: 'Memory',
+  labels: 'Labels',
+} as const
 
 export function SessionEditModal() {
   const queryClient = useQueryClient()
@@ -83,7 +91,9 @@ export function SessionEditModal() {
   const [moveOpen, setMoveOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [copiedField, setCopiedField] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'details' | 'stats' | 'labels'>(editingSessionTab)
+  const [activeTab, setActiveTab] = useState<'details' | 'stats' | 'memory' | 'labels'>(
+    editingSessionTab,
+  )
   const renameInputRef = useRef<HTMLInputElement>(null)
 
   // Reset local state when modal opens/closes or session changes
@@ -301,7 +311,7 @@ export function SessionEditModal() {
           {/* Tabs */}
           {session && (
             <div className="border-t flex">
-              {(['details', 'stats', 'labels'] as const).map((tab) => (
+              {(['details', 'stats', 'memory', 'labels'] as const).map((tab) => (
                 <button
                   key={tab}
                   className={`flex-1 py-2 text-xs font-medium transition-colors cursor-pointer ${
@@ -311,7 +321,7 @@ export function SessionEditModal() {
                   }`}
                   onClick={() => setActiveTab(tab)}
                 >
-                  {tab === 'details' ? 'Details' : tab === 'stats' ? 'Stats' : 'Labels'}
+                  {SESSION_TAB_LABELS[tab]}
                 </button>
               ))}
             </div>
@@ -421,6 +431,9 @@ export function SessionEditModal() {
 
           {/* Stats tab */}
           {session && activeTab === 'stats' && <SessionStats sessionId={session.id} />}
+
+          {/* Memory tab */}
+          {session && activeTab === 'memory' && <SessionMemoryTab sessionId={session.id} />}
 
           {/* Labels tab */}
           {session && activeTab === 'labels' && <SessionLabelsTab sessionId={session.id} />}

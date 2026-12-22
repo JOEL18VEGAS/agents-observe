@@ -20,7 +20,7 @@ async function deleteTranscripts(store: EventStore, sessionIds: string[]): Promi
     const removed = await deleteSessionTranscript(
       hostPath,
       config.transcriptStats.bases,
-      config.transcriptDeleteDir,
+      config.claudeProjectsWritableDir,
     )
     if (removed) deleted++
   }

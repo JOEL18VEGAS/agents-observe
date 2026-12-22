@@ -5,7 +5,7 @@ import { useProjects } from '@/hooks/use-projects'
 import { api } from '@/lib/api-client'
 import type { Session } from '@/types'
 
-const SESSION_VIEW_TABS = new Set(['details', 'stats', 'labels'])
+const SESSION_VIEW_TABS = new Set(['details', 'stats', 'memory', 'labels'])
 
 // Upper bound on the legacy-link dedup set so it can't grow without limit over
 // a long-lived page. Cleared (not LRU-evicted) on overflow — re-resolving a
@@ -181,12 +181,12 @@ export function useRouteSync() {
       }
       if (!SESSION_VIEW_TABS.has(parsed.name)) {
         console.warn(
-          `[route-sync] Deep link :${currentView} — unknown session view "${parsed.name}". Valid: details, stats, labels.`,
+          `[route-sync] Deep link :${currentView} — unknown session view "${parsed.name}". Valid: details, stats, memory, labels.`,
         )
         useUIStore.getState().setCurrentView(null)
         return
       }
-      const tab = parsed.name as 'details' | 'stats' | 'labels'
+      const tab = parsed.name as 'details' | 'stats' | 'memory' | 'labels'
       const state = useUIStore.getState()
       if (state.editingSessionId !== targetId || state.editingSessionTab !== tab) {
         useUIStore.setState({ editingSessionId: targetId, editingSessionTab: tab })

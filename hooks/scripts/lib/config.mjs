@@ -319,9 +319,10 @@ export function getServerEnv(config) {
       isDocker && config.transcriptStatsEnabled ? config.transcriptCodexHost : '',
     AGENTS_OBSERVE_TRANSCRIPT_CODEX_CONTAINER_BASE:
       isDocker && config.transcriptStatsEnabled ? '/host/.codex/sessions' : '',
-    // Where the server may delete Claude Code transcripts when a session is
-    // deleted: the read-write mount in docker, the real dir otherwise.
-    AGENTS_OBSERVE_TRANSCRIPT_DELETE_DIR: !isDocker
+    // Claude Code's projects dir as the server sees it (the read-write mount
+    // in docker, the real dir otherwise): transcripts are deleted and project
+    // memory is read and edited under it.
+    AGENTS_OBSERVE_CLAUDE_PROJECTS_WRITABLE_DIR: !isDocker
       ? config.transcriptClaudeHost
       : config.transcriptStatsEnabled
         ? '/host/.claude/projects'
